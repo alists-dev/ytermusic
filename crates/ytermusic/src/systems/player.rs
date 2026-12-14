@@ -42,15 +42,21 @@ impl PlayerState {
         updater: Sender<ManagerMessage>,
     ) -> Self {
         let (stream_error_sender, stream_error_receiver) = unbounded::<PlayError>();
-        let sink = handle_error_option(
-            &updater,
-            "player creation error",
-            Player::new(
-                stream_error_sender,
-                PlayerOptions::new(CONFIG.player.initial_volume),
-            ),
-        )
-        .unwrap();
+        let sink = match Player::new(
+            stream_error_sender,
+            PlayerOptions::new(CONFIG.player.initial_volume),
+        ) {
+            Ok(s) => s,
+            Err(e) => {
+                log::error!("Audio Player initialization error: {:?}", e);
+                handle_error_option(
+                    &updater,
+                    "player creation error",
+                    Err::<Player, _>(&e),
+                );
+                panic!("Failed to initialize audio player: {:?}", e);
+            }
+        };
         Self {
             controls: Media::new(updater.clone(), soundaction_sender.clone()),
             soundaction_receiver,

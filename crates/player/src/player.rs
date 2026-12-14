@@ -18,32 +18,14 @@ pub struct Player {
 
 impl Player {
     fn try_from_device(device: rodio::cpal::Device) -> Result<OutputStream, PlayError> {
-        // In rodio 0.21, try_from_device is available on OutputStream
-        OutputStreamBuilder::default()
-            .with_device(device)
-            .open_stream()
+        OutputStreamBuilder::from_device(device)
+            .and_then(|x| x.open_stream_or_fallback())
             .map_err(PlayError::StreamError)
     }
 
     /// Try to create a stream from the default device, falling back to others
     fn try_default() -> Result<OutputStream, PlayError> {
-        // Use rodio's internal cpal re-export
-        let host = rodio::cpal::default_host();
-
-        let default_device = host
-            .default_output_device()
-            .ok_or(PlayError::StreamError(rodio::StreamError::NoDevice))?;
-
-        Self::try_from_device(default_device).or_else(|original_err| {
-            let devices = host.output_devices().map_err(|_| original_err)?;
-
-            for d in devices {
-                if let Ok(res) = Self::try_from_device(d) {
-                    return Ok(res);
-                }
-            }
-            Err(PlayError::StreamError(rodio::StreamError::NoDevice))
-        })
+        OutputStreamBuilder::open_default_stream().map_err(PlayError::StreamError)
     }
 
     pub fn new(error_sender: Sender<PlayError>, options: PlayerOptions) -> Result<Self, PlayError> {
