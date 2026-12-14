@@ -33,6 +33,24 @@ impl PlayerState {
             }
         }
     }
+
+    fn move_selected(&mut self, offset: isize) {
+        let selected = self
+            .current
+            .saturating_add_signed(self.list_selector.get_relative_position());
+        let target = selected.saturating_add_signed(offset);
+        if selected >= self.list.len() || target >= self.list.len() || selected == target {
+            return;
+        }
+
+        self.list.swap(selected, target);
+        if selected == self.current {
+            self.current = target;
+        } else if target == self.current {
+            self.current = self.current.saturating_add_signed(-offset);
+        }
+        self.list_selector.scroll_to(target);
+    }
 }
 impl Screen for PlayerState {
     fn on_mouse_press(
@@ -124,6 +142,14 @@ impl Screen for PlayerState {
             }
             KeyCode::Char(' ') => {
                 SoundAction::PlayPause.apply_sound_action(self);
+                EventResponse::None
+            }
+            KeyCode::Up if key.modifiers.contains(KeyModifiers::ALT) => {
+                self.move_selected(-1);
+                EventResponse::None
+            }
+            KeyCode::Down if key.modifiers.contains(KeyModifiers::ALT) => {
+                self.move_selected(1);
                 EventResponse::None
             }
             KeyCode::Up | KeyCode::Char('k') => {

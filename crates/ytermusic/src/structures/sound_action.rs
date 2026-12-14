@@ -121,7 +121,9 @@ impl SoundAction {
                 if player.list.is_empty() {
                     player.list.push(video);
                 } else {
-                    player.list.insert(player.current + 1, video);
+                    player
+                        .list
+                        .insert((player.current + 1).min(player.list.len()), video);
                 }
             }
             Self::DeleteVideoUnary => {

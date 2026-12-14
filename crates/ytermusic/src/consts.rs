@@ -53,6 +53,8 @@ Shortcuts:
         -                         volume down
         Arrow down                scroll down
         Arrow up                  scroll up
+        ALT + Arrow up             move selected song up
+        ALT + Arrow down           move selected song down
         ESC                       exit the current menu
         CTRL + C or CTRL + D      quit
 "#;
