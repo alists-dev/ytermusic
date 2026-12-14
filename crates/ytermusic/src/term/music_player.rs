@@ -160,6 +160,14 @@ impl Screen for PlayerState {
                 self.list_selector.scroll_down();
                 EventResponse::None
             }
+            KeyCode::Home | KeyCode::Char('g') => {
+                self.list_selector.scroll_to(0);
+                EventResponse::None
+            }
+            KeyCode::End | KeyCode::Char('G') => {
+                self.list_selector.scroll_to(usize::MAX);
+                EventResponse::None
+            }
             KeyCode::Enter => {
                 if let Some(e) = self.list_selector.play() {
                     self.activate(e);

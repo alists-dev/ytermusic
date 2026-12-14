@@ -74,6 +74,8 @@ impl<Action: Clone> ListItem<Action> {
             }
             KeyCode::Char('+') | KeyCode::Up | KeyCode::Char('k') => self.select_up(),
             KeyCode::Char('-') | KeyCode::Down | KeyCode::Char('j') => self.select_down(),
+            KeyCode::Home | KeyCode::Char('g') => self.select_to(0),
+            KeyCode::End | KeyCode::Char('G') => self.select_to(usize::MAX),
             _ => {}
         }
         None
